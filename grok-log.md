@@ -8,11 +8,49 @@ Dates and times are in IST (Asia/Calcutta). Entries are grouped by day, newest f
 
 ## 1 Dec 2026
 
+**What was done:** Patched the Python sidecar dependency pins in `apps/backend-py/requirements.txt` (~02:09 IST). No application code changed. That directory has no lock file or constraints file.
+
+Versions before → after:
+
+- fastapi 0.109.2 → 0.165.0
+- uvicorn 0.27.0.post1 → 0.55.0
+- starlette 0.36.3 → 1.10.0 (now an explicit pin; FastAPI 0.165.0 requires `starlette>=1.6.0`)
+- anyio 4.9.0 → 4.16.0 (explicit pin)
+- h11 0.9.0 → 0.16.0 (explicit pin)
+
+Advisories these pins clear:
+
+- anyio PYSEC-2026-4025 (CVE-2026-63374, GHSA-82r6-8w77-94w6): TLSStream IDNA 2003 host matching. Fixed in 4.14.2. 4.16.0 is the current release and includes that fix. PYSEC-2026-4024 is fixed in the same release.
+- h11 PYSEC-2026-348 (CVE-2025-43859, GHSA-vqfr-h8mv-ghfj): malformed chunked bodies. OSV marks every release before 0.16.0 affected, including 0.15.0. Uvicorn 0.55.0 only requires `h11>=0.8`, so h11 is pinned to 0.16.0.
+- starlette 0.36.3, all fixed at or before 1.3.1; 1.10.0 is the current release and is not in those ranges:
+  - CVE-2024-47874 / GHSA-f96h-pmfr-66vw, multipart DoS, fixed in 0.40.0
+  - CVE-2025-54121 / GHSA-2c2j-9gv5-cj73, multipart file DoS, fixed in 0.47.2
+  - CVE-2026-48710 / GHSA-86qp-5c8j-p5mr / PYSEC-2026-161, Host header path poison, fixed in 1.0.1
+  - CVE-2026-48817 / GHSA-x746-7m8f-x49c, unexpected HTTP method dispatch, fixed in 1.1.0
+  - CVE-2026-48818 / GHSA-wqp7-x3pw-xc5r, Windows UNC path SSRF, fixed in 1.1.0
+  - CVE-2026-54282 / GHSA-jp82-jpqv-5vv3 / PYSEC-2026-248, request path poisons `request.url.hostname`, fixed in 1.3.0
+  - CVE-2026-54283 / GHSA-82w8-qh3p-5jfq / PYSEC-2026-249, urlencoded form limits ignored, fixed in 1.3.1
+
+Compatibility: FastAPI 0.165.0 requires Python >=3.11, `starlette>=1.6.0`, and `anyio>=4.1.0`. Starlette 1.10.0 requires `anyio>=4,<5`. Uvicorn 0.55.0 requires Python >=3.11 and `h11>=0.8`.
+
+Tests, on a fresh Python 3.12.3 venv after `pip install -r apps/backend-py/requirements.txt`:
+
+- `python -m unittest test_main.py -v`: 3 tests, OK (`test_root_health`, `test_cors_origins`, `test_non_existent_route`). pytest is not a project dependency.
+- Import smoke: `from main import app` loaded `EKVAAR OS — Browser Automation Sidecar` 1.0.0.
+- Startup smoke: `uvicorn main:app` on 127.0.0.1:8765 returned HTTP 200 `{"status":"ok","service":"browser-automation-sidecar"}`.
+- No application code change was required.
+
+`pip freeze` shows `fastapi==0.165.0`, `uvicorn==0.55.0`, `starlette==1.10.0`, `anyio==4.16.0`, `h11==0.16.0`. `pip-audit` 2.10.1 reported no findings for those five. The only findings were pillow 12.3.0 (42 advisories, fix 13.0.0), a transitive dependency of `browser-use`, left unchanged.
+
+**Files or systems touched:** `apps/backend-py/requirements.txt`, `grok-log.md`
+
+**Outcome:** open pull request, not merged. Not deployed.
+
 **What was done:** Added this work log (`grok-log.md`) at the repo root, backfilled from commit and pull request history (~01:33 IST).
 
 **Files or systems touched:** `grok-log.md`
 
-**Outcome:** open pull request, not merged. No other work on this repo was recorded today.
+**Outcome:** open pull request, not merged.
 
 ## 27 Nov 2026
 
