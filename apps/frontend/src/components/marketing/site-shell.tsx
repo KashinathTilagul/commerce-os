@@ -23,7 +23,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07080c]/80 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6" aria-label="Primary">
         <Link href="/" className={`flex items-center gap-2.5 ${focus}`} aria-label="Commerce OS home">
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white text-[11px] font-black tracking-[-0.06em] text-[#12110F]">C</span>
+          <img src="/brand/commerce-os-mark.svg" alt="" width={32} height={32} className="h-8 w-8" />
           <span className="text-[13px] font-semibold tracking-[0.18em] text-[#F3EDE4]">COMMERCE OS</span>
         </Link>
         <div className="hidden items-center gap-6 text-[13px] text-[#D5CFC6] lg:flex">
