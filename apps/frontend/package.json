@@ -112,7 +112,8 @@
     "glob": "^11.0.0",
     "deepmerge-ts": "^8.0.1",
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.1"
+      "deepmerge-ts": "^8.0.1",
+      "effect": "^3.22.1"
     },
     "mysql2": "^3.24.3",
     "browserslist": "^4.28.7"
@@ -121,7 +122,8 @@
     "overrides": {
       "mysql2": "^3.24.3",
       "browserslist": "^4.28.7",
-      "@prisma/config>deepmerge-ts": "^8.0.1"
+      "@prisma/config>deepmerge-ts": "^8.0.1",
+      "@prisma/config>effect": "^3.22.1"
     }
   }
 }
