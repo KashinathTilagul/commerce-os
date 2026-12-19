@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireOrganization } from '@/lib/auth-guard'
 import { db } from '@/lib/db'
+import { logAuditEvent, AuditAction } from '@/lib/audit-logger'
 import { fetchOmniRouteModels, getOmniRouteConfig, normalizeOmniRouteBaseUrl, saveOmniRouteConfig } from '@/lib/omniroute-config'
 
 export async function POST(req: NextRequest) {
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `OmniRoute returned ${response.status}` }, { status: 502 })
     }
     await saveOmniRouteConfig(auth.organizationId, { baseUrl: normalizedBaseUrl, apiKey, imageModel })
+    await logAuditEvent({ organizationId: auth.organizationId, action: AuditAction.CONFIGURATION_CHANGED, actorName: auth.user.email || auth.user.id, targetType: 'OMNIROUTE', targetId: 'connect', details: { userId: auth.user.id } })
 
     return NextResponse.json({ success: true, baseUrl: normalizedBaseUrl })
   } catch (error: any) {
