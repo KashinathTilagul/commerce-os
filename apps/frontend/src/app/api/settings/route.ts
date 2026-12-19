@@ -94,7 +94,7 @@ export async function PATCH(req: Request) {
       data: {
         organizationId: auth.organizationId,
         type: 'SYSTEM_SETTINGS_UPDATED',
-        actorName: 'Founder',
+        actorName: auth.user.email || 'Founder',
         summary: 'Updated system settings',
         payload: JSON.stringify(Object.keys(raw)),
         severity: 'INFO',

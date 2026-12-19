@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import Script from 'next/script'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -11,8 +12,27 @@ import { Label } from '@/components/ui/label'
 import { GoogleAuthButton } from '@/components/auth/google-auth-button'
 import { UserPlus, LogIn, Loader2 } from 'lucide-react'
 
+declare global {
+  interface Window { turnstile?: { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (id?: string) => void } }
+}
+
 export default function SignupPage() {
   const router = useRouter()
+  const turnstileRef = useRef<HTMLDivElement>(null)
+  const turnstileWidget = useRef<string | undefined>(undefined)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState('')
+  useEffect(() => {
+    fetch('/api/public/turnstile').then((r) => r.json()).then((d) => setTurnstileSiteKey(d?.siteKey || '')).catch(() => {})
+  }, [])
+  const renderTurnstile = () => {
+    if (!turnstileSiteKey || !turnstileRef.current || !window.turnstile || turnstileWidget.current) return
+    turnstileWidget.current = window.turnstile.render(turnstileRef.current, {
+      sitekey: turnstileSiteKey,
+      callback: (token: string) => setTurnstileToken(token),
+      'expired-callback': () => setTurnstileToken(''),
+    })
+  }
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -51,19 +71,27 @@ export default function SignupPage() {
       return
     }
 
+    if (turnstileSiteKey && !turnstileToken) {
+      setError('Please complete the verification challenge')
+      return
+    }
+
     setLoading(true)
 
     try {
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, companyName }),
+        body: JSON.stringify({ name, email, password, companyName, turnstileToken }),
       })
 
       const data = await res.json().catch(() => ({}))
 
       if (!res.ok) {
         setError(data.error || 'Could not create account')
+        // Turnstile tokens are single-use; get a fresh one for the next attempt.
+        setTurnstileToken('')
+        window.turnstile?.reset(turnstileWidget.current)
         setLoading(false)
         return
       }
@@ -168,6 +196,12 @@ export default function SignupPage() {
                 className="h-11"
               />
             </div>
+            {turnstileSiteKey && (
+              <>
+                <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={renderTurnstile} />
+                <div ref={turnstileRef} />
+              </>
+            )}
             {error && (
               <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">{error}</p>
             )}

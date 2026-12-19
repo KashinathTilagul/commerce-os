@@ -43,6 +43,21 @@ export const PROVIDER_DEFAULT_BASE_URLS: Record<string, string> = {
   omniroute: process.env.OMNIROUTE_BASE_URL || 'http://localhost:20128/v1',
 }
 
+// ponytail: literal-host check only; a public DNS name that resolves to a private
+// IP (DNS rebinding) still passes. Upgrade path: resolve and pin the IP at fetch time.
+export function isPrivateHost(host: string): boolean {
+  const h = host.replace(/^\[|\]$/g, '')
+  if (!h.includes('.') && !h.includes(':')) return true // docker service names, "localhost"
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true
+  const v4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])]
+    return a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+  }
+  if (h.includes(':')) return h === '::' || h === '::1' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h) || h.startsWith('::ffff:')
+  return false
+}
+
 export function validateProviderBaseUrl(provider: string, rawUrl?: string | null): string {
   const trimmed = (rawUrl || '').trim()
   if (!trimmed) return ''
@@ -60,6 +75,13 @@ export function validateProviderBaseUrl(provider: string, rawUrl?: string | null
   const host = url.hostname.toLowerCase()
   if (host === '169.254.169.254' || host === 'metadata.google.internal' || host.startsWith('169.254.')) {
     throw new Error('Provider base URL cannot target metadata endpoints')
+  }
+  // Every tenant admin can set this URL and the server then POSTs to it, so a
+  // private/internal host would let one tenant reach Redis, n8n, Cognee, etc.
+  // Leave the URL empty to use a provider's default (Ollama defaults to localhost);
+  // a single-tenant self-host can opt in with ALLOW_PRIVATE_PROVIDER_URLS=true.
+  if (process.env.ALLOW_PRIVATE_PROVIDER_URLS !== 'true' && isPrivateHost(host)) {
+    throw new Error('Provider base URL cannot target localhost, private or internal hosts')
   }
   return url.href.replace(/\/$/, '')
 }
