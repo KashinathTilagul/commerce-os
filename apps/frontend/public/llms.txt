@@ -1,0 +1,22 @@
+# Commerce OS
+
+> The operating system for a commerce company: one desktop where orders, inventory, finance, campaigns and an AI workforce share one organisation. Consequential actions wait for a person. Open source (MIT), made by ABATA AI Private Limited in Bangalore, India. Currently in private beta.
+
+## Product
+- [Home](https://commerce.abata.tech/): overview, modules, indicative pricing and FAQ
+- [Product](https://commerce.abata.tech/product): the workspaces inside Commerce OS
+- [Integrations](https://commerce.abata.tech/integrations): Shopify, WooCommerce, Razorpay, Stripe, WhatsApp Business, Gmail and more
+- [Security](https://commerce.abata.tech/security): organisation isolation, credentials and approvals for sensitive actions
+- [Docs](https://commerce.abata.tech/docs): getting started and integration guides
+
+## Company
+- [About](https://commerce.abata.tech/about): who makes Commerce OS
+- [Contact](https://commerce.abata.tech/contact): email and issue tracker
+- [Book a demo](https://commerce.abata.tech/demo): request a walkthrough
+- [Privacy](https://commerce.abata.tech/privacy): what the product stores
+- [Terms](https://commerce.abata.tech/terms): terms for the private beta
+
+## For agents
+- [Homepage as Markdown](https://commerce.abata.tech/index.md): also returned for GET / with Accept: text/markdown
+- [MCP server card](https://commerce.abata.tech/.well-known/mcp/server-card.json): read-only public MCP endpoint at https://commerce.abata.tech/mcp
+- [Source code](https://github.com/KashinathTilagul/commerce-os): MIT-licensed, self-hostable

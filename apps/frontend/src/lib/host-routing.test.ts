@@ -29,6 +29,13 @@ test('marketing host keeps pages and sends auth and API to the app host', () => 
   })
 })
 
+test('agent files and new pages stay on the marketing host', () => {
+  for (const path of ['/about', '/contact', '/llms.txt', '/index.md', '/mcp', '/.well-known/mcp/server-card.json']) {
+    assert.equal(hostDecision('marketing', path, false), null, path)
+  }
+  assert.deepEqual(hostDecision('app', '/llms.txt', false), { location: 'https://commerce.abata.tech/llms.txt', status: 308 })
+})
+
 test('app host keeps the product and sends marketing pages to the landing host', () => {
   assert.deepEqual(hostDecision('app', '/', false), {
     location: 'https://app.commerce.abata.tech/login',

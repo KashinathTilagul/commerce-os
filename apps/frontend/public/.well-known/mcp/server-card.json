@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "commerce-os-public",
+    "title": "Commerce OS (public information)",
+    "version": "1.0.0"
+  },
+  "description": "Read-only public information about Commerce OS: overview, modules, indicative pricing and contact details. No account or authentication needed.",
+  "documentationUrl": "https://commerce.abata.tech/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://commerce.abata.tech/mcp"
+  },
+  "capabilities": {
+    "tools": { "listChanged": false }
+  },
+  "authentication": { "required": false },
+  "tools": [
+    { "name": "get_product_overview" },
+    { "name": "list_modules" },
+    { "name": "get_pricing" },
+    { "name": "get_contact" }
+  ]
+}

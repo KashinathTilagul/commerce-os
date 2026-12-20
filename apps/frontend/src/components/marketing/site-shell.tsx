@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CONTACT_EMAIL } from '@/lib/marketing-content'
 import { appHref, MARKETING_ORIGIN } from '@/lib/host-routing'
 
 export const SITE_ORIGIN = process.env.NEXT_PUBLIC_MARKETING_URL || MARKETING_ORIGIN
@@ -57,6 +58,7 @@ export function SiteFooter() {
         <div>
           <div className="text-sm font-semibold tracking-[0.16em] text-[#F3EDE4]">COMMERCE OS</div>
           <p className="mt-3 max-w-sm text-sm leading-6 text-[#C9C3B8]">A desktop for commerce teams. Orders, inventory, finance, campaigns and an AI workforce share one organisation.</p>
+          <a className={`mt-3 inline-block text-sm text-[#D5CFC6] hover:text-white ${focus}`} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </div>
         <nav className="grid content-start gap-2 text-sm" aria-label="Explore">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A89F93]">Explore</span>
@@ -67,6 +69,8 @@ export function SiteFooter() {
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href={SIGNUP_URL}>Start free</Link>
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href={LOGIN_URL}>Sign in</Link>
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href={DEMO_URL}>Book a demo</Link>
+          <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href="/about">About</Link>
+          <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href="/contact">Contact</Link>
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href="/privacy">Privacy</Link>
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href="/terms">Terms</Link>
           <Link className={`text-[#D5CFC6] hover:text-white ${focus}`} href="https://abata.tech">ABATA</Link>

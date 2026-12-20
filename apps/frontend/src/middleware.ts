@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { getToken } from "next-auth/jwt"
 import { hostDecision, hostRole } from "./lib/host-routing"
+import { prefersMarkdown } from "./lib/markdown-negotiation"
 import { RATE_LIMIT_CONFIG, checkRateLimit, getClientIP } from "./lib/security"
 import { isViewerWriteBlocked } from "./lib/viewer-guard"
 
@@ -31,7 +32,8 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  const response = NextResponse.next()
+  const servesMarkdown = role === 'marketing' && path === '/' && prefersMarkdown(req.headers.get('accept'))
+  const response = servesMarkdown ? NextResponse.rewrite(new URL('/index.md', req.url)) : NextResponse.next()
   if (role === 'app') response.headers.set('X-Robots-Tag', 'noindex')
   response.headers.set("X-Content-Type-Options", "nosniff")
   const embeddedOpenDesign = path.startsWith('/api/open-design/proxy')

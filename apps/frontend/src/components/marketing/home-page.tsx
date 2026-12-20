@@ -1,90 +1,64 @@
 import Link from 'next/link'
 import { ProductShot } from '@/components/marketing/product-shot'
 import { DEMO_URL, MarketingPage, SIGNUP_URL } from '@/components/marketing/site-shell'
+import { CONTACT_EMAIL, GITHUB_URL, PRODUCT_SUMMARY, faqs, integrations, modules, steps, tiers } from '@/lib/marketing-content'
+import { WebMcpTools } from '@/components/marketing/webmcp-tools'
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3EDE4]'
 
-const modules = [
-  ['Command Center', 'A founder view of company health, work in progress, and decisions waiting on you.'],
-  ['Workforce', 'Agents organised by role and reporting line. Assign work and inspect progress.'],
-  ['Sales & Orders', 'Omnichannel orders in the same desktop as the rest of the company.'],
-  ['Inventory & Ops', 'Stock and supply work next to the orders that consume it.'],
-  ['Finance', 'P&L and cash in a window, not a separate login.'],
-  ['Campaigns', 'Marketing work with an owner, a timeline, and an approval step.'],
-  ['Product Launches', 'Research through publish, with a person signing off each stage.'],
-  ['Content Studio', 'Draft, review, approve, and schedule content with the evidence attached.'],
-  ['Customers', 'Buyer records in the same organisation as orders and campaigns.'],
-  ['Brand Intelligence', 'Brand checks beside the work that needs them.'],
-  ['Memory Explorer', 'Entities, events, and relationships retained from work across the organisation.'],
-  ['Integrations', 'Organisation-owned connections. A connection is not permission to act.'],
-]
-
-const steps = [
-  ['01', 'Create the workspace', 'Sign up, name the organisation, and finish onboarding. That organisation is the boundary for settings, credentials, memory, and work.'],
-  ['02', 'Open the desktop', 'Modules open as windows: command, sales, inventory, finance, campaigns, launches, and the workforce.'],
-  ['03', 'Connect your own accounts', 'Shopify, WooCommerce, Razorpay, n8n, and other adapters stay on the organisation that configured them. Nothing is inherited from another workspace.'],
-  ['04', 'Draft, then approve', 'Agents can prepare work. Publishing, payments, messages, and other external changes wait for a named approver and a provider receipt.'],
-]
-
-const integrations = ['Shopify', 'WooCommerce', 'Razorpay', 'Stripe', 'n8n', 'Gmail', 'Slack', 'Google Calendar', 'Meta', 'LinkedIn', 'Composio', 'Supabase']
-
-const tiers = [
-  {
-    name: 'Private beta',
-    price: 'Start free',
-    body: 'A workspace for one organisation. The signup form is the real account flow.',
-    points: ['Organisation and onboarding', 'Desktop modules in the product', 'Organisation-owned credentials', 'Approval queue for sensitive actions'],
-    href: SIGNUP_URL,
-    cta: 'Start free',
-  },
-  {
-    name: 'Team',
-    price: 'Indicative',
-    body: 'For a team running agents against live tools. Not billed in the app today.',
-    points: ['Everything in private beta', 'More people in the organisation', 'Workflows and scheduled jobs', 'Scoped with you before any invoice'],
-    href: DEMO_URL,
-    cta: 'Book a demo',
-  },
-  {
-    name: 'Enterprise',
-    price: 'Indicative',
-    body: 'For multi-organisation control, SSO, and a tighter operating agreement. Not billed in the app today.',
-    points: ['Organisation isolation', 'SSO and role boundaries where configured', 'Audit trail of actions and receipts', 'A conversation, not a checkout'],
-    href: DEMO_URL,
-    cta: 'Book a demo',
-  },
-]
-
-const faqs = [
-  ['What is Commerce OS?', 'A web desktop for a commerce company. People, AI teammates, orders, inventory, finance, campaigns, and connected apps share one organisation.'],
-  ['Does signing up need a database?', 'Yes. Creating an account writes the organisation to PostgreSQL. The marketing pages do not. If signup fails, the production database is still being connected.'],
-  ['Can an agent publish or spend on its own?', 'Not by default. External and sensitive actions can be held for a named approver. Missing credentials, media, or evidence keeps the operation blocked.'],
-  ['Which tools can I connect?', 'The product includes adapters and toolkit entries for commerce, mail, chat, ads, and automation, including Shopify, WooCommerce, Razorpay, n8n, and Composio. A listed service is connected only after your organisation configures it.'],
-  ['Is the source public?', 'Yes. Commerce OS is open source under the MIT License at https://github.com/KashinathTilagul/commerce-os and can be self-hosted via Docker Compose.'],
-  ['Are the prices live?', 'No. The tiers describe packaging. The app does not charge a card. Private beta signup is the only self-serve path.'],
-]
-
 export function HomePage() {
+  const orgId = 'https://abata.tech/#organization'
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Commerce OS',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description: 'A desktop where commerce operations and an AI workforce share one organisation, with human approval for consequential actions.',
-    url: 'https://commerce.abata.tech/',
-    publisher: { '@type': 'Organization', name: 'ABATA', url: 'https://abata.tech' },
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-      description: 'Private beta workspace. Other tiers are indicative and are not billed in the product.',
-    },
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': orgId,
+        name: 'ABATA',
+        legalName: 'ABATA AI Private Limited',
+        url: 'https://abata.tech',
+        email: CONTACT_EMAIL,
+        address: { '@type': 'PostalAddress', addressLocality: 'Bangalore', addressRegion: 'Karnataka', addressCountry: 'IN' },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT_EMAIL, availableLanguage: ['en'] },
+        sameAs: [GITHUB_URL],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://commerce.abata.tech/#website',
+        name: 'Commerce OS',
+        url: 'https://commerce.abata.tech/',
+        publisher: { '@id': orgId },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Commerce OS',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        description: PRODUCT_SUMMARY,
+        url: 'https://commerce.abata.tech/',
+        publisher: { '@id': orgId },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          description: 'Private beta workspace. Other tiers are indicative and are not billed in the product.',
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map(([question, answer]) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
+      },
+    ],
   }
 
   return (
     <MarketingPage>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <WebMcpTools signupUrl={SIGNUP_URL} demoUrl={DEMO_URL} />
       <main>
         <section className="relative overflow-hidden">
           <div className="os-drift pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-[#C8302A]/25 blur-3xl" aria-hidden="true" />
@@ -187,7 +161,7 @@ export function HomePage() {
                   <ul className="mt-6 flex-1 space-y-2 text-sm text-[#E7E1D6]">
                     {tier.points.map((point) => <li key={point}>{point}</li>)}
                   </ul>
-                  <Link href={tier.href} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full bg-[#F3EDE4] text-sm font-semibold text-[#12110F] hover:bg-white ${focus}`}>{tier.cta}</Link>
+                  <Link href={tier.action === 'signup' ? SIGNUP_URL : DEMO_URL} className={`mt-8 inline-flex h-11 items-center justify-center rounded-full bg-[#F3EDE4] text-sm font-semibold text-[#12110F] hover:bg-white ${focus}`}>{tier.cta}</Link>
                 </article>
               ))}
             </div>
