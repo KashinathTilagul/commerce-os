@@ -54,7 +54,10 @@ export async function GET(
         'Content-Type': artifact.mimeType,
         // Generated assets are consumed inside the workboard. Inline keeps media
         // previewable while the direct URL remains available for download/share.
-        'Content-Disposition': `inline; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        // HTML/SVG/XML can carry script that would run on this origin, so those
+        // always download instead of rendering inline.
+        'Content-Disposition': `${ACTIVE_CONTENT.test(artifact.mimeType) ? 'attachment' : 'inline'}; filename="${asciiName.replace(/["\\]/g, '')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        'X-Content-Type-Options': 'nosniff',
         'Content-Length': fileBuffer.length.toString()
       }
     })
@@ -66,6 +69,8 @@ export async function GET(
     )
   }
 }
+
+const ACTIVE_CONTENT = /html|svg|xml|javascript/i
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/png': 'png',

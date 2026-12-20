@@ -80,3 +80,13 @@ export async function requireOrgAdmin(): Promise<OrgAuthResult> {
 
   return auth
 }
+
+/**
+ * Workforce (Rakazo) and Open Design are single shared instances, not per-tenant.
+ * When SHARED_SERVICES_ORG_IDS is set (comma-separated organization IDs), only
+ * those organizations may reach them. Unset keeps the current behaviour.
+ */
+export function sharedServicesAllowed(organizationId: string): boolean {
+  const allowed = (process.env.SHARED_SERVICES_ORG_IDS || '').split(',').map((id) => id.trim()).filter(Boolean)
+  return allowed.length === 0 || allowed.includes(organizationId)
+}

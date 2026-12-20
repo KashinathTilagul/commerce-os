@@ -32,8 +32,10 @@ services:
     build:
       context: ./apps/frontend
       dockerfile: Dockerfile
+    # Loopback by default: public traffic goes through nginx (TLS, HSTS, real
+    # client IP). Set APP_BIND=0.0.0.0 only if something else terminates TLS.
     ports:
-      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
     volumes:
       - ./apps/frontend/storage:/app/storage
       - ./db:/app/certs:ro
@@ -99,6 +101,11 @@ services:
       - N8N_INTERNAL_URL=${N8N_INTERNAL_URL:-http://n8n:5678}
       - N8N_INTERNAL_WEBHOOK_URL=${N8N_INTERNAL_WEBHOOK_URL:-http://n8n:5678/automation/webhook}
       - FASTAPI_URL=${FASTAPI_URL:-http://fastapi:8000}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+      - SHARED_SERVICES_ORG_IDS=${SHARED_SERVICES_ORG_IDS:-}
+      - ALLOW_PRIVATE_PROVIDER_URLS=${ALLOW_PRIVATE_PROVIDER_URLS:-}
+      - TRUST_CF_CONNECTING_IP=${TRUST_CF_CONNECTING_IP:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/database').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s

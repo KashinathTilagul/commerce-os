@@ -39,7 +39,8 @@ export async function GET() {
     },
     system: {
       uptime: process.uptime(),
-      memory: process.memoryUsage(),
+      // Public endpoint: report only resident memory, not the full heap breakdown.
+      memory: { rss: process.memoryUsage().rss } as NodeJS.MemoryUsage,
       timestamp: new Date().toISOString(),
     },
     latencyMs: 0,
@@ -52,17 +53,10 @@ export async function GET() {
   const dbStart = Date.now()
   try {
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set')
-    const orgCount = await db.organization.count()
+    await db.$queryRaw`SELECT 1`
     results.services.database.status = 'healthy'
     results.services.database.latency = Date.now() - dbStart
     
-    // Get pool connection info if available
-    try {
-      const poolStats = await db.$queryRaw`SELECT count(*) as active_connections FROM pg_stat_activity WHERE state = 'active'`
-      results.services.database.poolSize = Array.isArray(poolStats) && poolStats[0] ? Number(poolStats[0].active_connections) : undefined
-    } catch {
-      // Pool stats not available, ignore
-    }
   } catch (error) {
     results.services.database.status = 'unhealthy'
     results.services.database.latency = Date.now() - dbStart
