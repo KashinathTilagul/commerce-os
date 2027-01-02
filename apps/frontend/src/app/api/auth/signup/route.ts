@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest } from 'next/server'
-import { createApiResponse, createApiError } from '@/lib/security'
+import { createApiResponse, createApiError, getClientIP } from '@/lib/security'
+import { verifyTurnstile } from '@/lib/turnstile'
 import { db } from '@/lib/db'
 import { z } from 'zod'
 import { hash } from 'bcryptjs'
@@ -22,6 +23,9 @@ const SignupSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
+    if (!(await verifyTurnstile(body?.turnstileToken, getClientIP(req)))) {
+      return createApiError('Please complete the verification challenge', 400)
+    }
     const { name, email, password, companyName } = SignupSchema.parse(body)
     const normalizedEmail = email.toLowerCase().trim()
 

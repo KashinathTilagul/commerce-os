@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireOrganization()
   if (!auth.success) return auth.response
   const user = await db.user.findUnique({ where: { id: auth.user.id }, select: { orgRole: true } })
-  if (!user || !['Founder', 'Admin'].includes(user.orgRole)) return NextResponse.json({ error: 'Administrator access required' }, { status: 403 })
+  if (!user || !['FOUNDER', 'ADMIN'].includes(user.orgRole)) return NextResponse.json({ error: 'Administrator access required' }, { status: 403 })
 
   const parsed = schema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid request' }, { status: 400 })

@@ -43,6 +43,9 @@ export async function PUT(request: NextRequest) {
     where: { id: auth.user.id },
     data: { password: await hash(body.newPassword, 12) },
   })
+  await db.auditLog.create({
+    data: { userId: auth.user.id, action: 'PASSWORD_CHANGED', entity: 'User', entityId: auth.user.id, ip: request.headers.get('x-real-ip'), userAgent: request.headers.get('user-agent')?.slice(0, 300) },
+  }).catch((err) => console.error('[audit] password change log failed', err))
 
   return NextResponse.json({ username: auth.user.email, hasPassword: true })
 }

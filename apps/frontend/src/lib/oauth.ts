@@ -43,6 +43,18 @@ const OAUTH_PROVIDERS = {
 
 export type OAuthProvider = keyof typeof OAUTH_PROVIDERS
 
+/**
+ * Shopify's OAuth URLs are templated on the shop name. Accept only a bare
+ * store handle or `<handle>.myshopify.com` so a crafted `shop` value cannot
+ * point the token exchange (which carries the client secret) or the authorize
+ * redirect at another host.
+ */
+export function normalizeShopifyShop(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const handle = raw.trim().toLowerCase().replace(/\.myshopify\.com$/, '')
+  return /^[a-z0-9][a-z0-9-]{0,62}$/.test(handle) ? handle : null
+}
+
 export function createOAuthState(provider: string, organizationId: string) {
   const payload = Buffer.from(JSON.stringify({ provider, organizationId, issuedAt: Date.now() })).toString('base64url')
   const signature = crypto.createHmac('sha256', getEncryptionKey()).update(payload).digest('base64url')

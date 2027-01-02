@@ -1,11 +1,12 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOrganization } from '@/lib/auth-guard'
+import { requireOrganization, sharedServicesAllowed } from '@/lib/auth-guard'
 
 async function proxy(request: NextRequest, parts: string[]) {
   const auth = await requireOrganization()
   if (!auth.success) return auth.response
+  if (!sharedServicesAllowed(auth.organizationId)) return NextResponse.json({ error: 'Open Design is not enabled for this organization' }, { status: 403 })
   const base = process.env.OPEN_DESIGN_URL?.replace(/\/$/, '')
   const token = process.env.OPEN_DESIGN_API_TOKEN
   if (!base || !token) return NextResponse.json({ error: 'Open Design is not configured' }, { status: 503 })

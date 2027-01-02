@@ -33,7 +33,6 @@ export async function GET() {
       return NextResponse.json({
         status: 'healthy',
         storage: 'writable',
-        path: storageDir,
         latencyMs,
         timestamp: new Date().toISOString(),
       })
@@ -42,8 +41,7 @@ export async function GET() {
         {
           status: 'unhealthy',
           storage: 'content_mismatch',
-          path: storageDir,
-          timestamp: new Date().toISOString(),
+            timestamp: new Date().toISOString(),
         },
         { status: 503 }
       )
@@ -53,8 +51,7 @@ export async function GET() {
       {
         status: 'unhealthy',
         storage: 'error',
-        error: error.message || 'Storage write test failed',
-        path: storageDir,
+        error: 'Storage write test failed',
         timestamp: new Date().toISOString(),
       },
       { status: 503 }

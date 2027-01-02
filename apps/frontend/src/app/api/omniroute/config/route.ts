@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireOrgAdmin, requireOrganization } from '@/lib/auth-guard'
+import { logAuditEvent, AuditAction } from '@/lib/audit-logger'
 import { getOmniRouteConfig, saveOmniRouteConfig } from '@/lib/omniroute-config'
 
 export async function GET() {
@@ -28,6 +29,7 @@ export async function PATCH(req: NextRequest) {
     const { baseUrl, apiKey, imageModel } = body
 
     await saveOmniRouteConfig(auth.organizationId, { baseUrl, apiKey, imageModel })
+    await logAuditEvent({ organizationId: auth.organizationId, action: AuditAction.CONFIGURATION_CHANGED, actorName: auth.user.email || auth.user.id, targetType: 'OMNIROUTE', targetId: 'config', details: { userId: auth.user.id, fields: Object.keys(body || {}) } })
 
     return NextResponse.json({ success: true })
   } catch (error: any) {

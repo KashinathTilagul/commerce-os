@@ -30,4 +30,9 @@ test('resolveTargetConfig uses provider default base URLs and rejects SSRF metad
   assert.throws(() => validateProviderBaseUrl('openai', 'http://169.254.169.254/latest'), /metadata/)
   assert.throws(() => validateProviderBaseUrl('openai', 'file:///etc/passwd'), /http or https/)
   assert.equal(validateProviderBaseUrl('openai', 'https://api.openai.com/v1/'), 'https://api.openai.com/v1')
+  for (const internal of ['http://redis:6379', 'http://127.0.0.1:3000', 'http://10.0.0.5/v1', 'http://192.168.1.2/v1', 'http://[::1]:8000', 'http://localhost:5678']) {
+    assert.throws(() => validateProviderBaseUrl('openai', internal), /private or internal/, internal)
+  }
+  assert.throws(() => validateProviderBaseUrl('ollama', 'http://redis:6379'), /private or internal/)
+  assert.equal(validateProviderBaseUrl('ollama', ''), '')
 })

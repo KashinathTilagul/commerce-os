@@ -13,8 +13,8 @@ export async function GET() {
     console.error('Setup Check Error:', error)
     const isConnRefused = error?.code === 'ECONNREFUSED' || error?.message?.includes('ECONNREFUSED')
     const message = isConnRefused
-      ? 'Database connection failed: Could not connect to PostgreSQL server on localhost:5432. Ensure PostgreSQL is running.'
-      : (error?.message || 'Internal Server Error')
+      ? 'Database connection failed. Ensure PostgreSQL is running.'
+      : 'Internal Server Error'
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

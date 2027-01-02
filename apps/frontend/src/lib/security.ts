@@ -17,6 +17,8 @@ export const RATE_LIMIT_CONFIG: Record<string, RateLimitConfig> = {
   // Only actual credential submissions are brute-force targets. session/csrf
   // are polled constantly by next-auth just from having the lock screen open.
   authLogin: { windowMs: 900000, maxRequests: 10 },
+  // Account creation: every call creates an organization, so keep it tight.
+  authSignup: { windowMs: 3600000, maxRequests: 10 },
   authSession: { windowMs: 60000, maxRequests: 60 },
   // LLM and chat endpoints need specific throttling to prevent token budget exhaustion.
   aiChat: { windowMs: 60000, maxRequests: 30 },
@@ -33,6 +35,7 @@ rateLimitCleanup.unref?.()
 
 export function checkRateLimit(ip: string, path: string): { allowed: boolean; retryAfter: number } {
   const bucket = path.includes("/chat") ? "aiChat"
+    : path.startsWith("/api/auth/signup") ? "authSignup"
     : path.includes("/api/auth/callback") ? "authLogin"
     : path.includes("/api/auth") ? "authSession"
     : path.startsWith("/api/") ? "api"
@@ -62,8 +65,12 @@ export function checkRateLimit(ip: string, path: string): { allowed: boolean; re
 export function getClientIP(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for")
   const realIP = req.headers.get("x-real-ip")
-  const cfIP = req.headers.get("cf-connecting-ip")
-  
+  // CF-Connecting-IP is only meaningful when Cloudflare sits in front. On Vercel
+  // (no Cloudflare) a client could send it to dodge rate limits, so ignore it there;
+  // TRUST_CF_CONNECTING_IP=false turns it off on other hosts too.
+  const trustCf = !process.env.VERCEL && process.env.TRUST_CF_CONNECTING_IP !== "false"
+  const cfIP = trustCf ? req.headers.get("cf-connecting-ip") : null
+
   return cfIP || realIP || (forwarded?.split(",")[0]?.trim()) || "unknown"
 }
 
